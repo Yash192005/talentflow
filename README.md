@@ -2,7 +2,7 @@
 
 TalentFlow is a recruitment workspace built with React, TypeScript, Express and MongoDB. It follows a hiring team’s work from job setup through candidate review, interviews and reporting.
 
-**Portfolio status** · The public landing page and restricted reviewer demo are prepared for launch approval. Real candidate-data production remains blocked pending the [Phase 11 requirements](docs/phase-11-report.md).
+\
 
 ![TalentFlow recruitment overview showing dashboard cards and hiring trends with synthetic data](docs/screenshots/phase-10/dashboard-desktop.png)
 
@@ -13,9 +13,7 @@ TalentFlow is a recruitment workspace built with React, TypeScript, Express and 
 - **Resume analysis and requirement coverage.** A MongoDB-backed worker extracts page-cited evidence. Deterministic matching distinguishes evidenced, uncertain and missing requirements. The application does not rank candidates or automate hiring decisions.
 - **Interviews and analytics.** Calendar and agenda views, conflict-aware scheduling, structured feedback, job and date filters, and historical funnel metrics.
 
-| Pipeline                                                          | Resume evidence                                                 | Interviews                                                       |
-| ----------------------------------------------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------- |
-| [View screenshot](docs/screenshots/phase-6b/pipeline-desktop.png) | [View screenshot](docs/screenshots/phase-7/results-desktop.png) | [View screenshot](docs/screenshots/phase-9/calendar-desktop.png) |
+
 
 ## Architecture
 
