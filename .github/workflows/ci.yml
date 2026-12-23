@@ -1,0 +1,63 @@
+name: Verify TalentFlow
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: .
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test
+      - run: npm run build
+      - run: npm audit --audit-level=high
+      - run: docker compose -f compose.demo.yaml config --quiet
+      - name: Validate the restricted portfolio profile
+        env:
+          PORTFOLIO_PASSWORD_PATH: /dev/null
+        run: docker compose -f compose.portfolio.yaml config --quiet
+      - name: Validate production Compose configuration
+        env:
+          PUBLIC_HOST: production.example.invalid
+          API_MONGO_SECRET_FILE: /dev/null
+          ABUSE_SECRET_FILE: /dev/null
+          RETENTION_MONGO_SECRET_FILE: /dev/null
+          RESEND_SECRET_FILE: /dev/null
+          EMAIL_FROM: verification@example.invalid
+          S3_RESUME_BUCKET: talentflow-ci-fixture
+          S3_REGION: us-east-1
+          S3_KMS_KEY_ARN: arn:aws:kms:us-east-1:000000000000:key/synthetic-fixture
+          CLAMD_SOCKET_DIR: /tmp
+          RESUME_RETENTION_DAYS: '30'
+        run: docker compose -f compose.production.yaml -f compose.production.services.yaml config --quiet
+      - name: Build and smoke-test the portfolio stack
+        shell: bash
+        run: |
+          temp="$(mktemp -d)"
+          chmod 700 "$temp"
+          export PORTFOLIO_PASSWORD_PATH="$temp/reviewer"
+          export PORTFOLIO_CA_FILE="$temp/root.crt"
+          openssl rand -hex 32 > "$PORTFOLIO_PASSWORD_PATH"
+          chmod 644 "$PORTFOLIO_PASSWORD_PATH"
+          trap 'docker compose -f compose.portfolio.yaml down --volumes; rm -rf -- "$temp"' EXIT
+          docker compose -f compose.portfolio.yaml up --build --wait --wait-timeout 180
+          docker compose -f compose.portfolio.yaml cp frontend:/data/caddy/pki/authorities/local/root.crt "$PORTFOLIO_CA_FILE"
+          node deployment/portfolio-smoke.mjs
+

@@ -1,0 +1,63 @@
+name: talentflow-synthetic-demo
+x-demo: &demo
+  NODE_ENV: development
+  WEB_ORIGIN: http://localhost:8080
+  MONGODB_URI: mongodb://127.0.0.1:27017/talentflow_synthetic_ai?replicaSet=tfsynthetic&directConnection=true
+  AI_RESUME_MODE: local
+  AI_RESUME_STORAGE_ROOT: /var/lib/talentflow/resumes
+services:
+  frontend:
+    build:
+      context: .
+      target: frontend
+    ports: ['127.0.0.1:8080:8080']
+    volumes:
+      - ./deployment/Caddyfile.demo:/etc/caddy/Caddyfile:ro
+  mongo:
+    image: mongo:8.0
+    network_mode: service:frontend
+    command: ['mongod', '--replSet', 'tfsynthetic', '--bind_ip', '127.0.0.1']
+    volumes: [demo-db:/data/db]
+    healthcheck:
+      test:
+        [
+          CMD,
+          mongosh,
+          --quiet,
+          --eval,
+          "if(db.hello().isWritablePrimary && db.hello().setName) quit(0); try {rs.initiate({_id:'tfsynthetic', members:[{_id:0,host:'127.0.0.1:27017'}]});} catch {} quit(1)",
+        ]
+      interval: 5s
+      timeout: 4s
+      retries: 18
+  api:
+    build:
+      context: .
+      target: api
+    network_mode: service:frontend
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment: *demo
+    init: true
+    volumes: [demo-resumes:/var/lib/talentflow/resumes]
+    mem_limit: 512m
+  worker:
+    build:
+      context: .
+      target: worker
+    network_mode: service:frontend
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment: *demo
+    command: ['node', 'apps/api/dist/resume-worker.js']
+    healthcheck:
+      disable: true
+    init: true
+    volumes: [demo-resumes:/var/lib/talentflow/resumes]
+    mem_limit: 384m
+    pids_limit: 100
+volumes:
+  demo-db:
+  demo-resumes:

@@ -1,0 +1,112 @@
+.candidate-match h2,
+.candidate-match h3 {
+  margin: 0;
+  color: var(--tf-navy);
+}
+.candidate-match h2,
+.match-summary,
+.match-requirements > li > div {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.match-summary,
+.match-requirements > li > div {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.match-summary {
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--tf-border);
+  border-inline-start: 3px solid var(--tf-blue);
+  border-radius: 10px;
+  background: var(--tf-bg);
+}
+.candidate-match p {
+  margin: 0;
+}
+.match-summary p,
+.match-requirements p,
+.match-requirements small,
+.match-group > p {
+  color: var(--tf-muted);
+}
+.candidate-match > a {
+  justify-self: start;
+  text-decoration: underline;
+}
+.candidate-match .action {
+  justify-self: start;
+}
+.match-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 0.75rem;
+}
+.match-group {
+  border: 1px solid var(--tf-border);
+  border-radius: 10px;
+  padding: 0.85rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.match-group h3 {
+  font-size: 1rem;
+  margin-bottom: 0.55rem;
+}
+.match-counts {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 0.65rem;
+  font-size: 0.875rem;
+}
+.match-counts strong {
+  color: var(--tf-navy);
+}
+.match-requirements,
+.match-requirements ul,
+.match-indicators {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.match-requirements > li {
+  border-top: 1px solid var(--tf-border);
+  padding-top: 0.55rem;
+  margin-top: 0.55rem;
+  display: grid;
+  gap: 0.3rem;
+}
+.match-requirements ul li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.6rem;
+}
+.match-status {
+  border-radius: 1rem;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.77rem;
+  font-weight: 650;
+  color: var(--tf-navy);
+  background: #edf2f7;
+}
+.match-status[data-match-status='EVIDENCED'] {
+  color: #115e59;
+  background: #dcf4ed;
+}
+.match-status[data-match-status='UNCERTAIN'] {
+  color: #713f12;
+  background: #fef3c7;
+}
+.match-indicators {
+  font-size: 0.8rem;
+  color: var(--tf-muted);
+}
+@media (max-width: 660px) {
+  .match-grid {
+    grid-template-columns: 1fr;
+  }
+}

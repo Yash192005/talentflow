@@ -1,0 +1,51 @@
+name: talentflow-production
+services:
+  frontend:
+    build:
+      context: .
+      target: frontend
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:?Set the public TLS hostname}
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+  api:
+    build:
+      context: .
+      target: api
+    network_mode: service:frontend
+    init: true
+    environment:
+      NODE_ENV: production
+      WEB_ORIGIN: https://${PUBLIC_HOST:?Set the public TLS hostname}
+      PRODUCTION_TLS_PROXY_IP: 127.0.0.1
+      MONGODB_URI_FILE: /run/secrets/api_mongo_uri
+      ABUSE_SECRET_FILE: /run/secrets/abuse_secret
+    secrets: [api_mongo_uri, abuse_secret]
+    read_only: true
+    tmpfs:
+      - /tmp
+    mem_limit: 512m
+    pids_limit: 128
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    stop_grace_period: 20s
+    restart: unless-stopped
+secrets:
+  api_mongo_uri:
+    file: ${API_MONGO_SECRET_FILE:?Set the path to the API MongoDB credential file}
+  abuse_secret:
+    file: ${ABUSE_SECRET_FILE:?Set the path to the shared abuse secret file}
+volumes:
+  caddy-data:
+  caddy-config:

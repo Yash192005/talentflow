@@ -1,0 +1,53 @@
+services:
+  api:
+    environment:
+      PRODUCTION_EMAIL: resend
+      PRODUCTION_ENROLLMENT: ${PRODUCTION_ENROLLMENT:-off}
+      RESEND_API_KEY_FILE: /run/secrets/resend_api_key
+      EMAIL_FROM: ${EMAIL_FROM:?Set the verified sender address}
+      PRODUCTION_RESUMES: s3
+      S3_RESUME_BUCKET: ${S3_RESUME_BUCKET:?Set the private resume bucket}
+      S3_REGION: ${S3_REGION:?Set the bucket region}
+      S3_KMS_KEY_ARN: ${S3_KMS_KEY_ARN:?Set the resume KMS key ARN}
+      CLAMD_SOCKET: /run/clamav/clamd.sock
+      RESUME_RETENTION_DAYS: ${RESUME_RETENTION_DAYS:?Set the approved resume retention in days}
+    secrets: [resend_api_key]
+    volumes:
+      - type: bind
+        source: ${CLAMD_SOCKET_DIR:?Set the directory containing the private ClamAV socket}
+        target: /run/clamav
+        read_only: true
+        bind:
+          create_host_path: false
+  retention:
+    build:
+      context: .
+      target: worker
+    init: true
+    environment:
+      NODE_ENV: production
+      WEB_ORIGIN: https://${PUBLIC_HOST:?Set the public TLS hostname}
+      PRODUCTION_TLS_PROXY_IP: 127.0.0.1
+      MONGODB_URI_FILE: /run/secrets/retention_mongo_uri
+      ABUSE_SECRET_FILE: /run/secrets/abuse_secret
+      PRODUCTION_RESUMES: s3
+      S3_RESUME_BUCKET: ${S3_RESUME_BUCKET:?Set the private resume bucket}
+      S3_REGION: ${S3_REGION:?Set the bucket region}
+      S3_KMS_KEY_ARN: ${S3_KMS_KEY_ARN:?Set the resume KMS key ARN}
+      CLAMD_SOCKET: /run/clamav/clamd.sock
+      RESUME_RETENTION_DAYS: ${RESUME_RETENTION_DAYS:?Set the approved resume retention in days}
+    secrets: [retention_mongo_uri, abuse_secret]
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 384m
+    pids_limit: 100
+    stop_grace_period: 30s
+    restart: unless-stopped
+secrets:
+  retention_mongo_uri:
+    file: ${RETENTION_MONGO_SECRET_FILE:?Set the retention MongoDB credential file}
+  resend_api_key:
+    file: ${RESEND_SECRET_FILE:?Set the mail key file}

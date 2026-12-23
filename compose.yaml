@@ -1,0 +1,29 @@
+name: talentflow-local
+services:
+  mongo:
+    image: mongo:8.0
+    command: ['mongod', '--replSet', 'tfdev', '--bind_ip_all']
+    ports:
+      - '127.0.0.1:27017:27017'
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - >-
+          const hello = db.adminCommand({hello: 1});
+          if (hello.setName && hello.isWritablePrimary) quit(0);
+          try { rs.status(); }
+          catch (error) {
+            if (error.code === 94) rs.initiate({_id: 'tfdev', members: [{_id: 0, host: 'localhost:27017'}]});
+          }
+          quit(1);
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+volumes:
+  mongo-data:

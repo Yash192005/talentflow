@@ -1,0 +1,13 @@
+:8080 {
+	handle /api/* {
+		reverse_proxy 127.0.0.1:4000
+	}
+	handle /_internal/* {
+		respond 404
+	}
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}
